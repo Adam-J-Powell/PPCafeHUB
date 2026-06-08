@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phnom Penh Cafe Finance, Stock & AI Hub</title>
+    <!-- Tailwind CSS for high-quality utility design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Kantumruy+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js for operational trends rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Font Awesome for sleek functional micro-icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Inter', 'Kantumruy Pro', sans-serif;
+        }
+        .bg-coffee-900 { background-color: #2c1a11; }
+        .bg-coffee-800 { background-color: #3d2519; }
+        .bg-coffee-700 { background-color: #4e3122; }
+        .bg-coffee-600 { background-color: #5f3d2a; }
+        .bg-coffee-100 { background-color: #f5efe6; }
+        .text-coffee-900 { color: #2c1a11; }
+        .text-coffee-600 { color: #5f3d2a; }
+        .border-coffee-200 { border-color: #e6dcd0; }
+        
+        /* Smooth custom browser scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c3b091;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a89474;
+        }
+
+        /* AI Chat Bubble Animation */
+        @keyframes floatBubble {
+            0% { transform: translateY(5px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+        .chat-bubble-animate {
+            animation: floatBubble 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 min-h-screen flex flex-col">
+
+    <div id="app" class="flex flex-col md:flex-row min-h-screen">
+        
+        <aside class="w-full md:w-64 bg-coffee-900 text-white flex flex-col justify-between shrink-0 shadow-xl">
+            <div>
+                <!-- Brand logo and Phnom Penh header -->
+                <div class="p-6 border-b border-coffee-800 flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="bg-amber-500 text-coffee-900 p-2.5 rounded-xl shadow-lg">
+                            <i class="fa-solid fa-mug-hot text-xl"></i>
+                        </div>
+                        <div>
+                            <h1 class="font-bold text-lg tracking-wide">PP CafeHub</h1>
+                            <p class="text-xs text-amber-200/70 font-light">Phnom Penh, KH</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Active workspace selector -->
+                <div class="px-6 py-4 border-b border-coffee-800">
+                    <label class="block text-xs uppercase tracking-wider text-amber-200/50 mb-1">Active Cafe Branch</label>
+                    <select id="branchSelector" onchange="switchBranch()" class="w-full bg-coffee-800 text-white border border-coffee-700 rounded-lg p-2 text-sm focus:outline-none focus:ring-1 focus:ring-amber-400">
+                        <option value="bkk1">BKK1 Roastery</option>
+                        <option value="tpp">Toul Tom Poung (Russian Market)</option>
+                        <option value="wat_phnom">Wat Phnom Riverside</option>
+                        <option value="tuol_kork">Tuol Kork Corner</option>
+                    </select>
+                </div>
+
+                <!-- Main navigation items -->
+                <nav class="p-4 space-y-1">
+                    <button onclick="navigateTo('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition duration-200 bg-amber-500 text-coffee-900 font-semibold">
+                        <i class="fa-solid fa-chart-line w-5"></i>
+                        <span>Dashboard</span>
+                    </button>
+                    <button onclick="navigateTo('stock')" id="nav-stock" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition duration-200 text-gray-300 hover:bg-coffee-800 hover:text-white">
+                        <i class="fa-solid fa-boxes-stacked w-5"></i>
+                        <span>Stock & Inventory</span>
+                    </button>
+                    <button onclick="navigateTo('finance')" id="nav-finance" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition duration-200 text-gray-300 hover:bg-coffee-800 hover:text-white">
+                        <i class="fa-solid fa-file-invoice-dollar w-5"></i>
+                        <span>Financial Ledger</span>
+                    </button>
+                    <button onclick="navigateTo('analytics')" id="nav-analytics" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition duration-200 text-gray-300 hover:bg-coffee-800 hover:text-white">
+                        <i class="fa-solid fa-chart-pie w-5"></i>
+                        <span>Analytics Insights</span>
+                    </button>
+                    <!-- Gemini Integration Sidebar Option -->
+                    <button onclick="navigateTo('ai')" id="nav-ai" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition duration-200 text-gray-300 hover:bg-coffee-800 hover:text-white relative">
+                        <i class="fa-solid fa-brain text-amber-400 w-5"></i>
+                        <span class="font-medium text-amber-300">Gemini AI Advisor</span>
+                        <span class="absolute right-3 top-3.5 bg-amber-500 text-coffee-900 text-[9px] font-bold px-1.5 py-0.5 rounded-full">LIVE</span>
+                    </button>
+                </nav>
+            </div>
+
+            <div class="p-6 border-t border-coffee-800 space-y-4">
+                <div class="bg-coffee-800 rounded-xl p-3 text-center border border-coffee-700">
+                    <p class="text-xs text-amber-200/60 mb-2">Display Base Currency</p>
+                    <div class="grid grid-cols-2 gap-2 bg-coffee-900 p-1 rounded-lg">
+                        <button onclick="toggleCurrency('USD')" id="curr-usd" class="py-1 rounded font-bold text-sm bg-amber-500 text-coffee-900 shadow">USD ($)</button>
+                        <button onclick="toggleCurrency('KHR')" id="curr-khr" class="py-1 rounded font-bold text-sm text-gray-400 hover:text-white">KHR (៛)</button>
+                    </div>
+                    <p class="text-[10px] text-gray-400 mt-2">Pegged Rate: 1 USD = 4,100 KHR</p>
+                </div>
+
+                <!-- Custom Gemini Key Configurator -->
+                <div class="text-center">
+                    <button onclick="openModal('geminiConfigModal')" class="text-xs text-amber-200/70 hover:text-amber-300 underline flex items-center justify-center mx-auto space-x-1.5">
+                        <i class="fa-solid fa-key"></i>
+                        <span>Gemini API Settings</span>
+                    </button>
+                </div>
+                
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-full bg-amber-500 flex items-center justify-center font-bold text-coffee-900 text-sm shadow">
+                        PP
+                    </div>
+                    <div class="text-xs">
+                        <p class="font-semibold text-white">Phnom Penh Brewmaster</p>
+                        <p class="text-amber-200/50">Manager Panel</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="flex-1 flex flex-col min-h-screen overflow-x-hidden">
+            <!-- Header Bar -->
+            <header class="bg-white border-b border-gray-200 py-4 px-6 md:px-8 flex flex-col sm:flex-row justify-between items-center space-y-3 sm:space-y-0 shadow-sm z-10">
+                <div>
+                    <h2 id="view-title" class="text-2xl font-bold text-gray-800">Dashboard Overview</h2>
+                    <p class="text-sm text-gray-500" id="cafe-subtitle">Managing operations for BKK1 Roastery, Phnom Penh</p>
+                </div>
+                <!-- Action Buttons & Quick Actions -->
+                <div class="flex items-center space-x-3">
+                    <button onclick="openModal('addStockModal')" class="bg-coffee-600 hover:bg-coffee-700 text-white font-medium text-sm px-4 py-2.5 rounded-xl transition duration-150 flex items-center space-x-2 shadow-md">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Add Stock</span>
+                    </button>
+                    <button onclick="openModal('addTransactionModal')" class="bg-amber-500 hover:bg-amber-600 text-coffee-900 font-semibold text-sm px-4 py-2.5 rounded-xl transition duration-150 flex items-center space-x-2 shadow-md">
+                        <i class="fa-solid fa-dollar-sign"></i>
+                        <span>Log Sale/Expense</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Main Scrollable Content Container -->
+            <div class="p-6 md:p-8 flex-1 max-w-7xl w-full mx-auto space-y-6">
+
+                <!-- Toast Notification Box (Custom Alert) -->
+                <div id="toast" class="hidden transform translate-y-2 opacity-0 transition-all duration-300 fixed bottom-5 right-5 z-50 bg-gray-900 text-white px-6 py-4 rounded-xl shadow-2xl flex items-center space-x-3 border-l-4 border-amber-500 max-w-sm">
+                    <div class="text-amber-500"><i id="toast-icon" class="fa-solid fa-circle-info text-xl"></i></div>
+                    <div class="flex-1">
+                        <p id="toast-message" class="text-sm font-medium"></p>
+                    </div>
+                    <button onclick="hideToast()" class="text-gray-400 hover:text-white transition"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+
+                <!-- View Dashboard: Default Screen -->
+                <div id="view-dashboard" class="space-y-6">
+                    <!-- Stat Cards Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+                        <!-- Revenue Card -->
+                        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex items-center justify-between hover:shadow-md transition">
+                            <div class="space-y-1">
+                                <p class="text-xs font-semibold uppercase tracking-wider text-gray-400">Monthly Revenue</p>
+                                <h3 id="stat-revenue" class="text-2xl font-bold text-gray-800">$0.00</h3>
+                                <p class="text-xs text-green-500 flex items-center font-medium">
+                                    <i class="fa-solid fa-arrow-trend-up mr-1"></i> +12% vs last month
+                                </p>
+                            </div>
+                            <div class="bg-green-50 text-green-600 p-4 rounded-xl"><i class="fa-solid fa-money-bill-trend-up text-2xl"></i></div>
+                        </div>
+
+                        <!-- Expenses Card -->
+                        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex items-center justify-between hover:shadow-md transition">
+                            <div class="space-y-1">
+                                <p class="text-xs font-semibold uppercase tracking-wider text-gray-400">Monthly Expenses</p>
+                                <h3 id="stat-expenses" class="text-2xl font-bold text-gray-800">$0.00</h3>
+                                <p class="text-xs text-red-500 flex items-center font-medium">
+                                    <i class="fa-solid fa-arrow-trend-up mr-1"></i> +4.2% operational increase
+                                </p>
+                            </div>
+                            <div class="bg-red-50 text-red-600 p-4 rounded-xl"><i class="fa-solid fa-receipt text-2xl"></i></div>
+                        </div>
+
+                        <!-- Profit Card -->
+                        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex items-center justify-between hover:shadow-md transition">
+                            <div class="space-y-1">
+                                <p class="text-xs font-semibold uppercase tracking-wider text-gray-400">Net Profit Margin</p>
+                                <h3 id="stat-profit" class="text-2xl font-bold text-gray-800">$0.00</h3>
+                                <p class="text-xs text-green-500 flex items-center font-medium" id="stat-profit-percent">
+                                    <i class="fa-solid fa-percent mr-1"></i> Profit healthy
+                                </p>
+                            </div>
+                            <div class="bg-amber-50 text-amber-600 p-4 rounded-xl"><i class="fa-solid fa-hand-holding-dollar text-2xl"></i></div>
+                        </div>
+
+                        <!-- Low Stock Card -->
+                        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex items-center justify-between hover:shadow-md transition">
+                            <div class="space-y-1">
+                                <p class="text-xs font-semibold uppercase tracking-wider text-gray-400">Low Stock Items</p>
+                                <h3 id="stat-low-stock" class="text-2xl font-bold text-gray-800">0</h3>
+                                <p id="stat-low-stock-desc" class="text-xs text-amber-600 font-medium">Require immediate restock</p>
+                            </div>
+                            <div id="stat-low-stock-icon-bg" class="bg-amber-50 text-amber-600 p-4 rounded-xl"><i class="fa-solid fa-circle-exclamation text-2xl animate-pulse"></i></div>
+                        </div>
+                    </div>
+
+                    <!-- Visual Insights Section -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Chart container -->
+                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 lg:col-span-2 space-y-4">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <h4 class="font-bold text-gray-800 text-lg">Weekly Financial Trend</h4>
+                                    <p class="text-xs text-gray-500">Compare incoming sales vs daily overheads</p>
+                                </div>
+                                <span class="bg-amber-100 text-coffee-900 text-xs px-2.5 py-1 rounded-full font-semibold">Live Feed</span>
+                            </div>
+                            <div class="relative h-64 w-full">
+                                <canvas id="financialChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Low Stock Action Panel -->
+                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 space-y-4 flex flex-col justify-between">
+                            <div>
+                                <h4 class="font-bold text-gray-800 text-lg flex items-center space-x-2">
+                                    <span class="inline-block w-2.5 h-2.5 bg-red-500 rounded-full"></span>
+                                    <span>Stock Warning Board</span>
+                                </h4>
+                                <p class="text-xs text-gray-500 mb-4">Critical raw materials running low at this branch</p>
+                                
+                                <div id="critical-stock-list" class="space-y-3 max-h-[12rem] overflow-y-auto pr-1">
+                                    <!-- Dynamic low stock list items injected here -->
+                                </div>
+                            </div>
+                            
+                            <div class="pt-4 border-t border-gray-100">
+                                <button onclick="navigateTo('stock')" class="w-full bg-coffee-100 hover:bg-coffee-200 text-coffee-900 font-semibold text-center text-sm py-2.5 rounded-xl transition">
+                                    Go to Stock Management <i class="fa-solid fa-arrow-right ml-1"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h4 class="font-bold text-gray-800 text-lg">Recent Ledger Logs</h4>
+                                <p class="text-xs text-gray-500">Latest business logs for this branch</p>
+                            </div>
+                            <button onclick="navigateTo('finance')" class="text-amber-600 hover:text-amber-700 font-semibold text-sm">
+                                View Full Ledger <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm whitespace-nowrap">
+                                <thead>
+                                    <tr class="text-xs text-gray-400 uppercase tracking-wider border-b border-gray-100">
+                                        <th class="py-3 font-semibold">Date</th>
+                                        <th class="py-3 font-semibold">Type</th>
+                                        <th class="py-3 font-semibold">Category</th>
+                                        <th class="py-3 font-semibold">Notes / Details</th>
+                                        <th class="py-3 font-semibold text-right">Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashboard-recent-tx" class="divide-y divide-gray-50 text-gray-700">
+                                    <!-- Dynamic elements loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- View Stock Section -->
+                <div id="view-stock" class="hidden space-y-6">
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 space-y-6">
+                        <!-- Filters Header -->
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                            <div class="relative w-full sm:w-80">
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                </span>
+                                <input type="text" id="stockSearchInput" oninput="filterStock()" placeholder="Search coffee beans, milk, syrups..." class="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition text-sm">
+                            </div>
+                            
+                            <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+                                <button onclick="filterStockCategory('All')" class="stock-cat-btn px-4 py-2 bg-amber-500 text-coffee-900 font-semibold rounded-xl text-xs shadow-sm">All Stock</button>
+                                <button onclick="filterStockCategory('Coffee Beans')" class="stock-cat-btn px-4 py-2 bg-gray-50 hover:bg-gray-100 text-gray-600 rounded-xl text-xs transition">Coffee Beans</button>
+                                <button onclick="filterStockCategory('Dairy & Alternatives')" class="stock-cat-btn px-4 py-2 bg-gray-50 hover:bg-gray-100 text-gray-600 rounded-xl text-xs transition">Dairy/Milks</button>
+                                <button onclick="filterStockCategory('Syrups & Sweeteners')" class="stock-cat-btn px-4 py-2 bg-gray-50 hover:bg-gray-100 text-gray-600 rounded-xl text-xs transition">Syrups</button>
+                                <button onclick="filterStockCategory('Packaging & Consumables')" class="stock-cat-btn px-4 py-2 bg-gray-50 hover:bg-gray-100 text-gray-600 rounded-xl text-xs transition">Packaging</button>
+                            </div>
+                        </div>
+
+                        <!-- Inventory Table -->
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm whitespace-nowrap">
+                                <thead>
+                                    <tr class="text-xs text-gray-400 uppercase tracking-wider border-b border-coffee-200">
+                                        <th class="py-3 font-semibold">Item Name</th>
+                                        <th class="py-3 font-semibold">Category</th>
+                                        <th class="py-3 font-semibold text-center">Current Quantity</th>
+                                        <th class="py-3 font-semibold text-center font-medium">Low Level alert</th>
+                                        <th class="py-3 font-semibold text-center">Status Badge</th>
+                                        <th class="py-3 font-semibold text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="stock-list-table" class="divide-y divide-gray-50 text-gray-700">
+                                    <!-- Stock lines dynamically written -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- View Finance Section -->
+                <div id="view-finance" class="hidden space-y-6">
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 space-y-6">
+                        <!-- Ledger Statistics & Filters -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pb-4 border-b border-gray-100">
+                            <div class="p-4 bg-green-50/50 rounded-xl border border-green-100">
+                                <span class="text-xs text-green-700 font-semibold tracking-wide uppercase">Total Income logged</span>
+                                <h5 id="ledger-total-income" class="text-xl font-bold text-green-800 mt-1">$0.00</h5>
+                            </div>
+                            <div class="p-4 bg-red-50/50 rounded-xl border border-red-100">
+                                <span class="text-xs text-red-700 font-semibold tracking-wide uppercase">Total Expense logged</span>
+                                <h5 id="ledger-total-expense" class="text-xl font-bold text-red-800 mt-1">$0.00</h5>
+                            </div>
+                            <div class="p-4 bg-amber-50/50 rounded-xl border border-amber-100">
+                                <span class="text-xs text-amber-700 font-semibold tracking-wide uppercase">Net Cashflow</span>
+                                <h5 id="ledger-net-cashflow" class="text-xl font-bold text-amber-800 mt-1">$0.00</h5>
+                            </div>
+                        </div>
+
+                        <!-- Search and Filter Actions -->
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                            <div class="flex space-x-2 w-full sm:w-auto">
+                                <button onclick="filterTransactions('All')" class="finance-filter-btn px-4 py-2 bg-amber-500 text-coffee-900 font-semibold rounded-xl text-xs shadow-sm">All Ledger</button>
+                                <button onclick="filterTransactions('income')" class="finance-filter-btn px-4 py-2 bg-gray-50 hover:bg-gray-100 text-gray-600 rounded-xl text-xs transition">Income Only</button>
+                                <button onclick="filterTransactions('expense')" class="finance-filter-btn px-4 py-2 bg-gray-50 hover:bg-gray-100 text-gray-600 rounded-xl text-xs transition">Expenses Only</button>
+                            </div>
+                            <p class="text-xs text-gray-500 italic">Showing filtered transactional records</p>
+                        </div>
+
+                        <!-- Financial Ledger Table -->
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm whitespace-nowrap">
+                                <thead>
+                                    <tr class="text-xs text-gray-400 uppercase tracking-wider border-b border-gray-100">
+                                        <th class="py-3 font-semibold">Date & Time</th>
+                                        <th class="py-3 font-semibold">Type</th>
+                                        <th class="py-3 font-semibold">Category</th>
+                                        <th class="py-3 font-semibold">Reference/Details</th>
+                                        <th class="py-3 font-semibold text-right">Amount</th>
+                                        <th class="py-3 font-semibold text-right">Remove</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="finance-list-table" class="divide-y divide-gray-50 text-gray-700">
+                                    <!-- Dynamic Ledger Rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- View Analytics Section -->
+                <div id="view-analytics" class="hidden space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Inventory Categories Chart -->
+                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 space-y-4">
+                            <div>
+                                <h4 class="font-bold text-gray-800 text-lg">Inventory Breakdown</h4>
+                                <p class="text-xs text-gray-500">Stock distribution by main product segment</p>
+                            </div>
+                            <div class="relative h-64 flex justify-center items-center">
+                                <canvas id="inventorySegmentChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Financial distribution Doughnut -->
+                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 space-y-4">
+                            <div>
+                                <h4 class="font-bold text-gray-800 text-lg">Expense Breakdown</h4>
+                                <p class="text-xs text-gray-500 font-light">Where your capital flows (Rent, Beans, Milks, Staffing)</p>
+                            </div>
+                            <div class="relative h-64 flex justify-center items-center">
+                                <canvas id="expenseStructureChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-coffee-900 text-white rounded-2xl p-6 md:p-8 space-y-6 shadow-xl relative overflow-hidden">
+                        <div class="absolute right-0 bottom-0 opacity-10 translate-x-10 translate-y-10">
+                            <i class="fa-solid fa-mug-hot text-[15rem]"></i>
+                        </div>
+                        <div class="max-w-xl space-y-3 z-10 relative">
+                            <span class="bg-amber-500 text-coffee-900 text-xs px-3 py-1 rounded-full font-bold">Local Cafe Insight</span>
+                            <h4 class="text-2xl font-bold tracking-tight">Optimize your espresso output</h4>
+                            <p class="text-sm text-amber-100/80 leading-relaxed">
+                                Our metrics note that specialty coffee beans from <strong class="text-amber-300">Mondulkiri & Ratanakiri</strong> represent the highest sales margin for local drinkers inside Phnom Penh. Ensure to run active loyalty points program to boost afternoon sales.
+                            </p>
+                            <div class="pt-2 flex gap-4">
+                                <div class="bg-coffee-800 border border-coffee-700 rounded-xl px-4 py-3 flex-1">
+                                    <span class="text-[10px] text-amber-200/50 block">Avg Ticket Size</span>
+                                    <span class="font-bold text-lg text-amber-300">$3.45 <span class="text-xs font-light text-white">/ drink</span></span>
+                                </div>
+                                <div class="bg-coffee-800 border border-coffee-700 rounded-xl px-4 py-3 flex-1">
+                                    <span class="text-[10px] text-amber-200/50 block">Peak Hours</span>
+                                    <span class="font-bold text-lg text-amber-300">7:30 AM - 10:00 AM</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- View Gemini AI Advisor Section (NEW FEATURE) -->
+                <div id="view-ai" class="hidden space-y-6">
+                    <!-- Warning / Config Info Alert -->
+                    <div id="ai-key-warning" class="hidden bg-amber-50 border border-amber-200 p-4 rounded-xl flex items-center justify-between">
+                        <div class="flex items-center space-x-3 text-amber-800">
+                            <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+                            <p class="text-xs font-medium">No Custom Gemini API Key provided. The application will attempt to use default credentials, but for high-reliability we recommend saving your own key in the <button onclick="openModal('geminiConfigModal')" class="underline font-bold hover:text-amber-950">Gemini settings modal</button>.</p>
+                        </div>
+                        <button onclick="document.getElementById('ai-key-warning').remove()" class="text-amber-500 hover:text-amber-800"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                        <!-- Left Panel: AI Performance Reports & Actions -->
+                        <div class="lg:col-span-4 bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col justify-between space-y-6">
+                            <div class="space-y-4">
+                                <div>
+                                    <h4 class="font-bold text-gray-800 text-lg flex items-center space-x-2">
+                                        <i class="fa-solid fa-wand-magic-sparkles text-amber-500"></i>
+                                        <span>Instant AI Diagnostics</span>
+                                    </h4>
+                                    <p class="text-xs text-gray-500">Analyze raw branch parameters instantly via the Gemini LLM model.</p>
+                                </div>
+
+                                <div class="space-y-2.5">
+                                    <button onclick="triggerQuickAudit('audits')" class="w-full text-left bg-gray-50 hover:bg-amber-50/50 border border-gray-100 hover:border-amber-200 p-3.5 rounded-xl transition flex items-start space-x-3 group">
+                                        <div class="p-2 bg-emerald-50 text-emerald-600 rounded-lg group-hover:bg-emerald-100 transition"><i class="fa-solid fa-clipboard-check"></i></div>
+                                        <div>
+                                            <span class="text-xs font-bold text-gray-800 block">Financial & Stock Audit</span>
+                                            <span class="text-[10px] text-gray-400">Scan ledger discrepancies & pinpoint low stocks</span>
+                                        </div>
+                                    </button>
+
+                                    <button onclick="triggerQuickAudit('menu')" class="w-full text-left bg-gray-50 hover:bg-amber-50/50 border border-gray-100 hover:border-amber-200 p-3.5 rounded-xl transition flex items-start space-x-3 group">
+                                        <div class="p-2 bg-amber-50 text-amber-600 rounded-lg group-hover:bg-amber-100 transition"><i class="fa-solid fa-utensils"></i></div>
+                                        <div>
+                                            <span class="text-xs font-bold text-gray-800 block">Phnom Penh Menu Engineer</span>
+                                            <span class="text-[10px] text-gray-400">Suggest local promotional drinks based on what is in stock</span>
+                                        </div>
+                                    </button>
+
+                                    <button onclick="triggerQuickAudit('expense')" class="w-full text-left bg-gray-50 hover:bg-amber-50/50 border border-gray-100 hover:border-amber-200 p-3.5 rounded-xl transition flex items-start space-x-3 group">
+                                        <div class="p-2 bg-rose-50 text-rose-600 rounded-lg group-hover:bg-rose-100 transition"><i class="fa-solid fa-compress"></i></div>
+                                        <div>
+                                            <span class="text-xs font-bold text-gray-800 block">Cost Reduction Strategies</span>
+                                            <span class="text-[10px] text-gray-400">Identify waste avenues and optimize logistics</span>
+                                        </div>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="bg-coffee-900 text-white rounded-xl p-4 space-y-2 relative overflow-hidden">
+                                <div class="absolute right-0 bottom-0 opacity-10 translate-x-4 translate-y-4">
+                                    <i class="fa-solid fa-brain text-6xl"></i>
+                                </div>
+                                <h5 class="text-xs font-bold text-amber-300 flex items-center space-x-1.5">
+                                    <i class="fa-solid fa-microchip"></i>
+                                    <span>Branch Grounded State</span>
+                                </h5>
+                                <p class="text-[10px] text-amber-100/70 leading-relaxed">Gemini will automatically ingest your current transactions, stock lists, unit counts, and display currency limits to yield optimal answers.</p>
+                            </div>
+                        </div>
+
+                        <!-- Right Panel: Dynamic Conversation Hub -->
+                        <div class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-gray-100 flex flex-col justify-between overflow-hidden min-h-[500px]">
+                            <!-- Chat Box Header -->
+                            <div class="bg-coffee-900 text-white p-4 flex items-center justify-between border-b border-coffee-800">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-2.5 h-2.5 bg-emerald-500 rounded-full animate-ping"></div>
+                                    <div>
+                                        <h4 class="font-bold text-sm">Interactive AI Business Assistant</h4>
+                                        <p class="text-[10px] text-amber-200/60 font-light">Grounded in Phnom Penh Cafe Market Trends</p>
+                                    </div>
+                                </div>
+                                <button onclick="clearChat()" class="text-xs text-amber-200/50 hover:text-white transition flex items-center space-x-1">
+                                    <i class="fa-regular fa-trash-can"></i>
+                                    <span>Reset Chat</span>
+                                </button>
+                            </div>
+
+                            <!-- Conversation Area -->
+                            <div id="aiChatArea" class="flex-1 p-6 overflow-y-auto space-y-4 max-h-[380px] bg-gray-50/50">
+                                <!-- Default Welcome Message -->
+                                <div class="flex items-start space-x-3 max-w-xl chat-bubble-animate">
+                                    <div class="w-8 h-8 rounded-xl bg-amber-500 text-coffee-900 flex items-center justify-center font-bold text-xs shrink-0 shadow-md">
+                                        AI
+                                    </div>
+                                    <div class="bg-white border border-gray-200/80 p-4 rounded-2xl shadow-sm">
+                                        <p class="text-xs text-gray-700 leading-relaxed">
+                                            សួស្តី! (Hello!) I am your <strong>Gemini AI Business Assistant</strong>. 
+                                            I've loaded the active inventory and ledger states of your branch. 
+                                            <br><br>
+                                            How can I support your cafe's daily balance or help optimize your stock levels today? You can choose a quick audit to the left, or ask me anything!
+                                        </p>
+                                        <div class="mt-3 flex flex-wrap gap-1.5">
+                                            <button onclick="sendQuickPrompt('Draft a marketing strategy for Toul Tom Poung branch to target tourists.')" class="text-[10px] bg-coffee-100 text-coffee-900 hover:bg-amber-100 font-medium px-2.5 py-1 rounded-full transition">Tourist Campaign 🏝️</button>
+                                            <button onclick="sendQuickPrompt('Is my net cashflow safe given my current operations and ingredients expense?')" class="text-[10px] bg-coffee-100 text-coffee-900 hover:bg-amber-100 font-medium px-2.5 py-1 rounded-full transition">Cashflow Safety 📈</button>
+                                            <button onclick="sendQuickPrompt('Suggest 3 ways to optimize my Mondulkiri coffee beans supply line')" class="text-[10px] bg-coffee-100 text-coffee-900 hover:bg-amber-100 font-medium px-2.5 py-1 rounded-full transition">Supply Chain 🚚</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Chat Input Form -->
+                            <form onsubmit="handleChatSubmit(event)" class="border-t border-gray-100 p-4 bg-white flex items-center space-x-3">
+                                <input type="text" id="aiMessageInput" placeholder="Ask about ingredients, Khmer Riel pegging, or marketing ideas..." class="flex-1 border border-gray-200 rounded-xl px-4 py-3 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500" required>
+                                <button type="submit" id="chatSendButton" class="bg-amber-500 hover:bg-amber-600 text-coffee-900 font-bold px-5 py-3 rounded-xl text-xs shadow-md transition flex items-center space-x-1.5 shrink-0">
+                                    <span>Send</span>
+                                    <i class="fa-solid fa-paper-plane"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal: Add / Adjust Stock -->
+    <div id="addStockModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl transform transition-all duration-300 overflow-hidden">
+            <div class="bg-coffee-900 text-white px-6 py-4 flex justify-between items-center">
+                <h3 class="font-bold text-lg flex items-center space-x-2">
+                    <i class="fa-solid fa-boxes-packing text-amber-400"></i>
+                    <span>Log New Stock Item</span>
+                </h3>
+                <button onclick="closeModal('addStockModal')" class="text-gray-300 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            
+            <form id="stockForm" onsubmit="submitStockForm(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Item Name</label>
+                    <input type="text" id="stockName" required placeholder="e.g., Mondulkiri Arabica Medium Roast" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500">
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Category</label>
+                        <select id="stockCategory" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500">
+                            <option value="Coffee Beans">Coffee Beans</option>
+                            <option value="Dairy & Alternatives">Dairy & Alternatives</option>
+                            <option value="Syrups & Sweeteners">Syrups & Sweeteners</option>
+                            <option value="Packaging & Consumables">Packaging & Consumables</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Unit Type</label>
+                        <input type="text" id="stockUnit" required placeholder="e.g., kg, Liters, Boxes" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500">
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Starting Stock Qty</label>
+                        <input type="number" step="any" id="stockQty" required placeholder="e.g., 25" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Low-Limit Trigger</label>
+                        <input type="number" step="any" id="stockLimit" required placeholder="e.g., 5" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500">
+                    </div>
+                </div>
+
+                <div class="pt-4 flex space-x-3 justify-end">
+                    <button type="button" onclick="closeModal('addStockModal')" class="px-5 py-2.5 text-sm font-semibold text-gray-500 hover:text-gray-700 transition">Cancel</button>
+                    <button type="submit" class="bg-amber-500 hover:bg-amber-600 text-coffee-900 font-bold px-5 py-2.5 rounded-xl text-sm shadow-md transition">Add to Inventory</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Add Transaction -->
+    <div id="addTransactionModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl transform transition-all duration-300 overflow-hidden">
+            <div class="bg-coffee-900 text-white px-6 py-4 flex justify-between items-center">
+                <h3 class="font-bold text-lg flex items-center space-x-2">
+                    <i class="fa-solid fa-file-invoice-dollar text-amber-400"></i>
+                    <span>Log Financial Ledger Entry</span>
+                </h3>
+                <button onclick="closeModal('addTransactionModal')" class="text-gray-300 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            
+            <form id="transactionForm" onsubmit="submitTransactionForm(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Entry Type</label>
+                    <div class="grid grid-cols-2 gap-2 bg-gray-100 p-1 rounded-xl">
+                        <button type="button" onclick="setTxType('income')" id="tx-type-income" class="py-2 rounded-lg font-bold text-sm bg-green-500 text-white shadow">Income (Sales)</button>
+                        <button type="button" onclick="setTxType('expense')" id="tx-type-expense" class="py-2 rounded-lg font-bold text-sm text-gray-600 hover:text-gray-900">Expense (Outflow)</button>
+                    </div>
+                    <input type="hidden" id="txType" value="income">
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Amount ($ USD)</label>
+                        <input type="number" step="0.01" id="txAmount" required placeholder="e.g. 150.50" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Category</label>
+                        <select id="txCategory" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500">
+                            <!-- Populated based on Type chosen -->
+                        </select>
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Reference / Description</label>
+                    <input type="text" id="txDetails" required placeholder="e.g., Morning takeaway cup sales, Mondulkiri restock order" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500">
+                </div>
+
+                <div class="pt-4 flex space-x-3 justify-end">
+                    <button type="button" onclick="closeModal('addTransactionModal')" class="px-5 py-2.5 text-sm font-semibold text-gray-500 hover:text-gray-700 transition">Cancel</button>
+                    <button type="submit" class="bg-amber-500 hover:bg-amber-600 text-coffee-900 font-bold px-5 py-2.5 rounded-xl text-sm shadow-md transition">Save Entry</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Gemini API Key Setup -->
+    <div id="geminiConfigModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl transform transition-all duration-300 overflow-hidden">
+            <div class="bg-coffee-900 text-white px-6 py-4 flex justify-between items-center">
+                <h3 class="font-bold text-lg flex items-center space-x-2">
+                    <i class="fa-solid fa-key text-amber-400"></i>
+                    <span>Gemini API Key Credentials</span>
+                </h3>
+                <button onclick="closeModal('geminiConfigModal')" class="text-gray-300 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            
+            <div class="p-6 space-y-4">
+                <div class="space-y-2">
+                    <p class="text-xs text-gray-500 leading-relaxed">
+                        The application is pre-configured to utilize standard, shared canvas keys. However, if you experience limits, input your personal Google Gemini API key to run queries limit-free.
+                    </p>
+                    <p class="text-[10px] text-amber-600 italic">Your key remains entirely in local storage and is never uploaded anywhere except direct calls to standard Google APIs.</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Gemini API Key</label>
+                    <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy..." class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500">
+                </div>
+
+                <div class="pt-4 flex space-x-3 justify-end">
+                    <button type="button" onclick="closeModal('geminiConfigModal')" class="px-5 py-2.5 text-sm font-semibold text-gray-500 hover:text-gray-700 transition">Cancel</button>
+                    <button type="button" onclick="saveGeminiApiKey()" class="bg-amber-500 hover:bg-amber-600 text-coffee-900 font-bold px-5 py-2.5 rounded-xl text-sm shadow-md transition">Save Key Settings</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // Default Mock Data for Phnom Penh branches
+        const initialMockData = {
+            bkk1: {
+                stock: [
+                    { id: '1', name: 'Mondulkiri Robusta Beans', category: 'Coffee Beans', qty: 22, limit: 10, unit: 'kg' },
+                    { id: '2', name: 'Ratanakiri Premium Arabica', category: 'Coffee Beans', qty: 4, limit: 5, unit: 'kg' },
+                    { id: '3', name: 'Barista Whole Milk (1L)', category: 'Dairy & Alternatives', qty: 45, limit: 12, unit: 'liters' },
+                    { id: '4', name: 'Sweetened Condensed Milk', category: 'Dairy & Alternatives', qty: 6, limit: 15, unit: 'cans' },
+                    { id: '5', name: 'Monin Vanilla Syrup', category: 'Syrups & Sweeteners', qty: 8, limit: 3, unit: 'bottles' },
+                    { id: '6', name: 'Biodegradable Straws', category: 'Packaging & Consumables', qty: 1500, limit: 200, unit: 'pieces' },
+                    { id: '7', name: 'Takeaway Hot Cups 8oz', category: 'Packaging & Consumables', qty: 80, limit: 150, unit: 'pieces' }
+                ],
+                ledger: [
+                    { id: 'l1', date: '2026-06-08T08:30:00Z', type: 'income', category: 'Dine-In Sales', amount: 342.50, details: 'Morning Peak Hour Espresso Bar Ticket' },
+                    { id: 'l2', date: '2026-06-08T10:15:00Z', type: 'expense', category: 'Raw Ingredients', amount: 85.00, details: 'Restocked local condensed milk boxes' },
+                    { id: 'l3', date: '2026-06-07T14:00:00Z', type: 'income', category: 'Takeaway App Sales', amount: 210.00, details: 'Foodpanda & Nham24 orders' },
+                    { id: 'l4', date: '2026-06-06T18:00:00Z', type: 'expense', category: 'Utilities & Subscriptions', amount: 120.00, details: 'High-speed Fiber Wifi BKK1' },
+                    { id: 'l5', date: '2026-06-05T12:00:00Z', type: 'income', category: 'Events & Catering', amount: 550.00, details: 'Corporate drip bar booking - BKK1 Embassy area' }
+                ]
+            },
+            tpp: {
+                stock: [
+                    { id: '1', name: 'Mondulkiri Robusta Beans', category: 'Coffee Beans', qty: 15, limit: 10, unit: 'kg' },
+                    { id: '2', name: 'Ratanakiri Premium Arabica', category: 'Coffee Beans', qty: 12, limit: 5, unit: 'kg' },
+                    { id: '3', name: 'Barista Whole Milk (1L)', category: 'Dairy & Alternatives', qty: 9, limit: 12, unit: 'liters' },
+                    { id: '4', name: 'Sweetened Condensed Milk', category: 'Dairy & Alternatives', qty: 22, limit: 15, unit: 'cans' }
+                ],
+                ledger: [
+                    { id: 'l1', date: '2026-06-08T09:00:00Z', type: 'income', category: 'Dine-In Sales', amount: 185.00, details: 'Russian Market tourists morning push' },
+                    { id: 'l2', date: '2026-06-07T15:30:00Z', type: 'expense', category: 'Maintenance & Repairs', amount: 45.00, details: 'Drip machine filter replacements' }
+                ]
+            },
+            wat_phnom: {
+                stock: [
+                    { id: '1', name: 'Mondulkiri Robusta Beans', category: 'Coffee Beans', qty: 35, limit: 10, unit: 'kg' },
+                    { id: '3', name: 'Barista Whole Milk (1L)', category: 'Dairy & Alternatives', qty: 50, limit: 20, unit: 'liters' }
+                ],
+                ledger: [
+                    { id: 'l1', date: '2026-06-08T08:00:00Z', type: 'income', category: 'Dine-In Sales', amount: 420.00, details: 'Corporate morning rush logs' }
+                ]
+            },
+            tuol_kork: {
+                stock: [
+                    { id: '1', name: 'Mondulkiri Robusta Beans', category: 'Coffee Beans', qty: 8, limit: 10, unit: 'kg' },
+                    { id: '2', name: 'Ratanakiri Premium Arabica', category: 'Coffee Beans', qty: 3, limit: 5, unit: 'kg' }
+                ],
+                ledger: [
+                    { id: 'l1', date: '2026-06-08T08:15:00Z', type: 'income', category: 'Takeaway App Sales', amount: 95.00, details: 'Early morning App sales TK' }
+                ]
+            }
+        };
+
+        // App State Variables
+        let currentBranch = 'bkk1';
+        let currencyMode = 'USD'; // 'USD' or 'KHR'
+        const KHR_RATE = 4100;
+
+        let activeView = 'dashboard';
+        let stockFilter = 'All';
+        let financeFilter = 'All';
+
+        // Load custom database from localStorage if it exists, otherwise use mock
+        let branchData = JSON.parse(localStorage.getItem('pp_cafehub_data')) || initialMockData;
+
+        // Interactive Categories Config
+        const txCategoryOptions = {
+            income: ['Dine-In Sales', 'Takeaway App Sales', 'Events & Catering', 'Wholesale Merchandise'],
+            expense: ['Raw Ingredients', 'Utilities & Subscriptions', 'Equipment & Repairs', 'Rent & Staffing', 'Marketing']
+        };
+
+        window.onload = function() {
+            // Apply current branch selector value
+            document.getElementById('branchSelector').value = currentBranch;
+            
+            // Build visual component and chart triggers
+            updateCurrencyUI();
+            updateFinancialAnalytics();
+            populateStockTable();
+            populateLedgerTable();
+            updateDashboardMetrics();
+            
+            // Populate category select box options for dynamic ledger form
+            setTxType('income');
+            
+            // Render view state
+            navigateTo(activeView);
+
+            // Populate current Saved Gemini Key in input box if it exists
+            const savedKey = localStorage.getItem('gemini_api_key') || "";
+            document.getElementById('geminiApiKeyInput').value = savedKey;
+            
+            if(!savedKey) {
+                document.getElementById('ai-key-warning').classList.remove('hidden');
+            }
+        };
+
+        // Save State into Mock Storage
+        function persistState() {
+            localStorage.setItem('pp_cafehub_data', JSON.stringify(branchData));
+        }
+
+        function navigateTo(viewId) {
+            activeView = viewId;
+            
+            // Update active state in sidebar nav items
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-amber-500', 'text-coffee-900', 'font-semibold');
+                btn.classList.add('text-gray-300', 'hover:bg-coffee-800', 'hover:text-white');
+            });
+            
+            const activeBtn = document.getElementById(`nav-${viewId}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-gray-300', 'hover:bg-coffee-800', 'hover:text-white');
+                activeBtn.classList.add('bg-amber-500', 'text-coffee-900', 'font-semibold');
+            }
+
+            // Hide all view screens
+            document.getElementById('view-dashboard').classList.add('hidden');
+            document.getElementById('view-stock').classList.add('hidden');
+            document.getElementById('view-finance').classList.add('hidden');
+            document.getElementById('view-analytics').classList.add('hidden');
+            document.getElementById('view-ai').classList.add('hidden');
+
+            // Show target screen
+            document.getElementById(`view-${viewId}`).classList.remove('hidden');
+
+            // Synchronize header text title
+            const titles = {
+                dashboard: 'Dashboard Overview',
+                stock: 'Stock & Inventory',
+                finance: 'Financial Ledger Balance',
+                analytics: 'Visual Business Analytics',
+                ai: 'Gemini AI Cafe Advisor'
+            };
+            document.getElementById('view-title').innerText = titles[viewId] || 'Overview';
+        }
+
+        // Branch switcher trigger
+        function switchBranch() {
+            const selector = document.getElementById('branchSelector');
+            currentBranch = selector.value;
+            
+            // Select descriptive text for branches
+            const descriptions = {
+                bkk1: 'Managing BKK1 Roastery, Phnom Penh',
+                tpp: 'Managing Toul Tom Poung Branch, near Russian Market',
+                wat_phnom: 'Managing Wat Phnom Riverside Outlet, Phnom Penh',
+                tuol_kork: 'Managing Tuol Kork Commercial District, Phnom Penh'
+            };
+            
+            document.getElementById('cafe-subtitle').innerText = descriptions[currentBranch];
+
+            // Re-render components for newly selected branch
+            updateFinancialAnalytics();
+            populateStockTable();
+            populateLedgerTable();
+            updateDashboardMetrics();
+            
+            showToast(`Switched workspace to ${selector.options[selector.selectedIndex].text}`, 'fa-circle-check');
+        }
+
+        // Universal currency formatting function
+        function formatVal(amount) {
+            if (currencyMode === 'KHR') {
+                const rielVal = Math.round(amount * KHR_RATE);
+                return rielVal.toLocaleString('en-KH') + ' ៛';
+            } else {
+                return '$' + amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+        }
+
+        function toggleCurrency(mode) {
+            currencyMode = mode;
+            
+            // Toggle sidebar button styles
+            const btnUsd = document.getElementById('curr-usd');
+            const btnKhr = document.getElementById('curr-khr');
+
+            if (mode === 'USD') {
+                btnUsd.className = "py-1 rounded font-bold text-sm bg-amber-500 text-coffee-900 shadow";
+                btnKhr.className = "py-1 rounded font-bold text-sm text-gray-400 hover:text-white";
+            } else {
+                btnKhr.className = "py-1 rounded font-bold text-sm bg-amber-500 text-coffee-900 shadow";
+                btnUsd.className = "py-1 rounded font-bold text-sm text-gray-400 hover:text-white";
+            }
+
+            updateCurrencyUI();
+        }
+
+        function updateCurrencyUI() {
+            // Update UI metrics on the fly
+            updateDashboardMetrics();
+            populateStockTable();
+            populateLedgerTable();
+            updateFinancialAnalytics();
+        }
+
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.remove('hidden');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        // Custom notification system (Toast instead of standard alerts)
+        function showToast(message, iconClass = 'fa-bell') {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-message');
+            const iconEl = document.getElementById('toast-icon');
+
+            msgEl.innerText = message;
+            iconEl.className = `fa-solid ${iconClass} text-xl`;
+
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 10);
+
+            // Auto-hide after 4 seconds
+            setTimeout(hideToast, 4000);
+        }
+
+        function hideToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.add('translate-y-2', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 300);
+        }
+
+        function updateDashboardMetrics() {
+            const data = branchData[currentBranch];
+            
+            // Calculate total Income vs Expenses from Ledger data
+            let totalIncome = 0;
+            let totalExpense = 0;
+
+            data.ledger.forEach(tx => {
+                if (tx.type === 'income') totalIncome += tx.amount;
+                if (tx.type === 'expense') totalExpense += tx.amount;
+            });
+
+            const netProfit = totalIncome - totalExpense;
+            const profitMarginPercent = totalIncome > 0 ? ((netProfit / totalIncome) * 100).toFixed(1) : 0;
+
+            // Update DOM element values
+            document.getElementById('stat-revenue').innerText = formatVal(totalIncome);
+            document.getElementById('stat-expenses').innerText = formatVal(totalExpense);
+            document.getElementById('stat-profit').innerText = formatVal(netProfit);
+            document.getElementById('stat-profit-percent').innerHTML = `<i class="fa-solid fa-chart-pie mr-1"></i> Margin: ${profitMarginPercent}%`;
+
+            // Calculate low stock elements count
+            let lowCount = 0;
+            data.stock.forEach(item => {
+                if (item.qty <= item.limit) {
+                    lowCount++;
+                }
+            });
+
+            document.getElementById('stat-low-stock').innerText = lowCount;
+            const lowStockDesc = document.getElementById('stat-low-stock-desc');
+            const warningIconBg = document.getElementById('stat-low-stock-icon-bg');
+
+            if (lowCount > 0) {
+                lowStockDesc.innerText = `${lowCount} item(s) need immediate attention`;
+                lowStockDesc.className = "text-xs text-red-600 font-semibold";
+                warningIconBg.className = "bg-red-50 text-red-500 p-4 rounded-xl animate-bounce";
+            } else {
+                lowStockDesc.innerText = 'All raw goods fully stocked';
+                lowStockDesc.className = "text-xs text-green-600 font-semibold";
+                warningIconBg.className = "bg-green-50 text-green-500 p-4 rounded-xl";
+            }
+
+            // Populate side warning box list on Dashboard
+            populateCriticalStockList(data.stock);
+        }
+
+        function populateCriticalStockList(stockItems) {
+            const container = document.getElementById('critical-stock-list');
+            container.innerHTML = '';
+
+            const criticalItems = stockItems.filter(item => item.qty <= item.limit);
+
+            if (criticalItems.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-6 text-gray-400">
+                        <i class="fa-solid fa-circle-check text-2xl text-green-400 mb-2"></i>
+                        <p class="text-xs">No current stock warnings. Coffee bar is running smoothly!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            criticalItems.forEach(item => {
+                const progressWidth = Math.min((item.qty / item.limit) * 100, 100);
+                const barColor = progressWidth < 50 ? 'bg-red-500' : 'bg-amber-500';
+
+                const cardHtml = `
+                    <div class="p-3 bg-gray-50 rounded-xl border border-gray-100 space-y-1">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-semibold text-gray-700">${item.name}</span>
+                            <span class="text-xs font-bold text-red-600">${item.qty} / ${item.limit} ${item.unit}</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-1.5">
+                            <div class="${barColor} h-1.5 rounded-full" style="width: ${progressWidth}%"></div>
+                        </div>
+                        <div class="flex justify-between items-center pt-1">
+                            <span class="text-[10px] text-gray-400">Category: ${item.category}</span>
+                            <button onclick="quickRestock('${item.id}', 10)" class="text-[10px] bg-coffee-600 hover:bg-coffee-700 text-white font-medium px-2 py-0.5 rounded transition">
+                                <i class="fa-solid fa-truck-ramp-box mr-1"></i>Quick Order (+10)
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', cardHtml);
+            });
+        }
+
+        // Quick stock replenishment action
+        function quickRestock(itemId, count) {
+            const data = branchData[currentBranch];
+            const item = data.stock.find(s => s.id === itemId);
+            if (item) {
+                item.qty += count;
+                persistState();
+                
+                // Track visual logs of restocking action automatically
+                const autoTx = {
+                    id: 'tx_auto_' + Date.now(),
+                    date: new Date().toISOString(),
+                    type: 'expense',
+                    category: 'Raw Ingredients',
+                    amount: count * 3.50, // Simulated price point per unit
+                    details: `Auto-restocked: +${count} ${item.unit} of ${item.name}`
+                };
+                data.ledger.unshift(autoTx);
+                persistState();
+
+                updateCurrencyUI();
+                showToast(`Restocked ${item.name} (+${count}). Expense log auto-recorded.`, 'fa-circle-check');
+            }
+        }
+
+        // Load Inventory Data into Table
+        function populateStockTable() {
+            const data = branchData[currentBranch];
+            const tbody = document.getElementById('stock-list-table');
+            tbody.innerHTML = '';
+
+            let filteredList = data.stock;
+
+            // Search logic filter
+            const query = document.getElementById('stockSearchInput').value.toLowerCase();
+            if (query) {
+                filteredList = filteredList.filter(item => 
+                    item.name.toLowerCase().includes(query) || 
+                    item.category.toLowerCase().includes(query)
+                );
+            }
+
+            // Category filter logic
+            if (stockFilter !== 'All') {
+                filteredList = filteredList.filter(item => item.category === stockFilter);
+            }
+
+            if (filteredList.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="text-center py-8 text-gray-400">
+                            <i class="fa-solid fa-boxes-open text-3xl mb-2 block"></i>
+                            No stock item matches your search or active filter criteria.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            filteredList.forEach(item => {
+                const isLow = item.qty <= item.limit;
+                const statusBadge = isLow 
+                    ? `<span class="bg-red-50 text-red-600 text-[10px] font-bold px-2 py-1 rounded-full"><i class="fa-solid fa-circle-exclamation mr-1"></i>Low Stock</span>` 
+                    : `<span class="bg-green-50 text-green-600 text-[10px] font-bold px-2 py-1 rounded-full"><i class="fa-solid fa-circle-check mr-1"></i>Stable</span>`;
+
+                const tr = `
+                    <tr class="hover:bg-gray-50/70 transition">
+                        <td class="py-4 font-semibold text-gray-800">${item.name}</td>
+                        <td class="py-4 text-xs text-gray-500">${item.category}</td>
+                        <td class="py-4 text-center font-bold text-gray-700">${item.qty} <span class="text-xs font-normal text-gray-400">${item.unit}</span></td>
+                        <td class="py-4 text-center text-xs text-gray-400">${item.limit} ${item.unit}</td>
+                        <td class="py-4 text-center">${statusBadge}</td>
+                        <td class="py-4 text-right space-x-1">
+                            <button onclick="adjustQuantity('${item.id}', 1)" class="p-1 px-2.5 bg-gray-100 hover:bg-amber-100 text-gray-700 hover:text-amber-800 rounded font-bold text-xs" title="Add">+1</button>
+                            <button onclick="adjustQuantity('${item.id}', -1)" class="p-1 px-2.5 bg-gray-100 hover:bg-red-100 text-gray-700 hover:text-red-800 rounded font-bold text-xs" title="Reduce">-1</button>
+                            <button onclick="deleteStockItem('${item.id}')" class="p-1.5 hover:text-red-500 text-gray-300 rounded" title="Remove Stock Item"><i class="fa-regular fa-trash-can"></i></button>
+                        </td>
+                    </tr>
+                `;
+                tbody.insertAdjacentHTML('beforeend', tr);
+            });
+        }
+
+        function filterStock() {
+            populateStockTable();
+        }
+
+        function filterStockCategory(catName) {
+            stockFilter = catName;
+            
+            // Highlight active button
+            const buttons = document.querySelectorAll('.stock-cat-btn');
+            buttons.forEach(btn => {
+                if (btn.innerText.includes(catName)) {
+                    btn.className = "stock-cat-btn px-4 py-2 bg-amber-500 text-coffee-900 font-semibold rounded-xl text-xs shadow-sm";
+                } else {
+                    btn.className = "stock-cat-btn px-4 py-2 bg-gray-50 hover:bg-gray-100 text-gray-600 rounded-xl text-xs transition";
+                }
+            });
+
+            populateStockTable();
+        }
+
+        function adjustQuantity(itemId, value) {
+            const data = branchData[currentBranch];
+            const item = data.stock.find(s => s.id === itemId);
+            if (item) {
+                // Keep values rational
+                item.qty = parseFloat((item.qty + value).toFixed(2));
+                if (item.qty < 0) item.qty = 0;
+                
+                persistState();
+                updateCurrencyUI();
+            }
+        }
+
+        function deleteStockItem(itemId) {
+            const data = branchData[currentBranch];
+            const index = data.stock.findIndex(s => s.id === itemId);
+            if (index !== -1) {
+                const deletedName = data.stock[index].name;
+                data.stock.splice(index, 1);
+                
+                persistState();
+                updateCurrencyUI();
+                showToast(`Removed "${deletedName}" item from records.`, 'fa-circle-check');
+            }
+        }
+
+        // Add new Stock entry
+        function submitStockForm(event) {
+            event.preventDefault();
+
+            const name = document.getElementById('stockName').value;
+            const category = document.getElementById('stockCategory').value;
+            const unit = document.getElementById('stockUnit').value;
+            const qty = parseFloat(document.getElementById('stockQty').value);
+            const limit = parseFloat(document.getElementById('stockLimit').value);
+
+            const newItem = {
+                id: 'stk_' + Date.now(),
+                name,
+                category,
+                unit,
+                qty,
+                limit
+            };
+
+            branchData[currentBranch].stock.push(newItem);
+            persistState();
+            updateCurrencyUI();
+            
+            closeModal('addStockModal');
+            document.getElementById('stockForm').reset();
+            
+            showToast(`Added "${name}" successfully!`, 'fa-circle-check');
+        }
+
+        // Dynamic Select Input Builder for ledger categories
+        function setTxType(type) {
+            const txTypeInput = document.getElementById('txType');
+            txTypeInput.value = type;
+
+            const btnIncome = document.getElementById('tx-type-income');
+            const btnExpense = document.getElementById('tx-type-expense');
+
+            if (type === 'income') {
+                btnIncome.className = "py-2 rounded-lg font-bold text-sm bg-green-500 text-white shadow w-full";
+                btnExpense.className = "py-2 rounded-lg font-bold text-sm text-gray-500 hover:text-gray-900 w-full";
+            } else {
+                btnExpense.className = "py-2 rounded-lg font-bold text-sm bg-red-500 text-white shadow w-full";
+                btnIncome.className = "py-2 rounded-lg font-bold text-sm text-gray-500 hover:text-gray-900 w-full";
+            }
+
+            // Populate category selector values
+            const catSelect = document.getElementById('txCategory');
+            catSelect.innerHTML = '';
+            txCategoryOptions[type].forEach(cat => {
+                catSelect.innerHTML += `<option value="${cat}">${cat}</option>`;
+            });
+        }
+
+        function populateLedgerTable() {
+            const data = branchData[currentBranch];
+            const tbody = document.getElementById('finance-list-table');
+            const recentsTbody = document.getElementById('dashboard-recent-tx');
+
+            tbody.innerHTML = '';
+            recentsTbody.innerHTML = '';
+
+            let filteredTxs = [...data.ledger];
+            
+            // Sort ledger entries chronologically (newest first)
+            filteredTxs.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            // View ledger specific filtering
+            if (financeFilter !== 'All') {
+                filteredTxs = filteredTxs.filter(tx => tx.type === financeFilter);
+            }
+
+            // Highlighting Statistics cards inside ledger view
+            let ledgerIncomeSum = 0;
+            let ledgerExpenseSum = 0;
+            data.ledger.forEach(tx => {
+                if (tx.type === 'income') ledgerIncomeSum += tx.amount;
+                if (tx.type === 'expense') ledgerExpenseSum += tx.amount;
+            });
+            document.getElementById('ledger-total-income').innerText = formatVal(ledgerIncomeSum);
+            document.getElementById('ledger-total-expense').innerText = formatVal(ledgerExpenseSum);
+            document.getElementById('ledger-net-cashflow').innerText = formatVal(ledgerIncomeSum - ledgerExpenseSum);
+
+            // Populate Dashboard Recents Table (top 4 items)
+            const recentSubset = [...data.ledger].sort((a,b) => new Date(b.date) - new Date(a.date)).slice(0, 4);
+            recentSubset.forEach(tx => {
+                const dateObj = new Date(tx.date);
+                const readableDate = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute:'2-digit' });
+                const typeBadge = tx.type === 'income' 
+                    ? `<span class="bg-green-50 text-green-700 text-xs px-2.5 py-1 rounded-full font-bold">Sales</span>`
+                    : `<span class="bg-red-50 text-red-700 text-xs px-2.5 py-1 rounded-full font-bold">Expense</span>`;
+                const amountClass = tx.type === 'income' ? 'text-green-600 font-bold' : 'text-red-600 font-bold';
+                const sign = tx.type === 'income' ? '+' : '-';
+
+                recentsTbody.insertAdjacentHTML('beforeend', `
+                    <tr class="hover:bg-gray-50/50 transition">
+                        <td class="py-3 text-xs text-gray-500">${readableDate}</td>
+                        <td class="py-3">${typeBadge}</td>
+                        <td class="py-3 text-xs font-semibold text-gray-700">${tx.category}</td>
+                        <td class="py-3 text-xs text-gray-500 italic max-w-xs truncate">${tx.details}</td>
+                        <td class="py-3 text-right ${amountClass}">${sign}${formatVal(tx.amount)}</td>
+                    </tr>
+                `);
+            });
+
+            // Populate Financial Ledger Table (Main List)
+            if (filteredTxs.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="text-center py-12 text-gray-400">
+                            <i class="fa-solid fa-receipt text-3xl mb-2 block"></i>
+                            No transaction matches current filters.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            filteredTxs.forEach(tx => {
+                const dateObj = new Date(tx.date);
+                const readableDate = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + ' ' + dateObj.toLocaleTimeString('en-US', { hour: '2-digit', minute:'2-digit' });
+                const typeLabel = tx.type === 'income' 
+                    ? `<span class="bg-green-100 text-green-800 text-xs px-2.5 py-1 rounded-full font-bold"><i class="fa-solid fa-square-caret-up mr-1"></i>Income</span>`
+                    : `<span class="bg-red-100 text-red-800 text-xs px-2.5 py-1 rounded-full font-bold"><i class="fa-solid fa-square-caret-down mr-1"></i>Expense</span>`;
+                
+                const amountStyle = tx.type === 'income' ? 'text-green-600 font-bold' : 'text-red-600 font-bold';
+                const sign = tx.type === 'income' ? '+' : '-';
+
+                const tr = `
+                    <tr class="hover:bg-gray-50/50 transition">
+                        <td class="py-4 text-xs text-gray-500">${readableDate}</td>
+                        <td class="py-4">${typeLabel}</td>
+                        <td class="py-4 font-semibold text-gray-800">${tx.category}</td>
+                        <td class="py-4 text-xs text-gray-500 max-w-xs truncate" title="${tx.details}">${tx.details}</td>
+                        <td class="py-4 text-right ${amountStyle}">${sign}${formatVal(tx.amount)}</td>
+                        <td class="py-4 text-right">
+                            <button onclick="deleteLedgerEntry('${tx.id}')" class="text-gray-300 hover:text-red-500 transition p-1.5"><i class="fa-regular fa-trash-can"></i></button>
+                        </td>
+                    </tr>
+                `;
+                tbody.insertAdjacentHTML('beforeend', tr);
+            });
+        }
+
+        function filterTransactions(filterVal) {
+            financeFilter = filterVal;
+            const buttons = document.querySelectorAll('.finance-filter-btn');
+            
+            buttons.forEach(btn => {
+                if (btn.innerText.toLowerCase().includes(filterVal === 'All' ? 'all' : filterVal)) {
+                    btn.className = "finance-filter-btn px-4 py-2 bg-amber-500 text-coffee-900 font-semibold rounded-xl text-xs shadow-sm";
+                } else {
+                    btn.className = "finance-filter-btn px-4 py-2 bg-gray-50 hover:bg-gray-100 text-gray-600 rounded-xl text-xs transition";
+                }
+            });
+
+            populateLedgerTable();
+        }
+
+        function deleteLedgerEntry(txId) {
+            const data = branchData[currentBranch];
+            const index = data.ledger.findIndex(tx => tx.id === txId);
+            if (index !== -1) {
+                const deletedName = data.ledger[index].category;
+                data.ledger.splice(index, 1);
+                
+                persistState();
+                updateCurrencyUI();
+                showToast(`Removed financial ledger entry: "${deletedName}"`, 'fa-circle-check');
+            }
+        }
+
+        // Save ledger modal entry
+        function submitTransactionForm(event) {
+            event.preventDefault();
+
+            const amount = parseFloat(document.getElementById('txAmount').value);
+            const category = document.getElementById('txCategory').value;
+            const details = document.getElementById('txDetails').value;
+            const type = document.getElementById('txType').value;
+
+            const newTx = {
+                id: 'tx_' + Date.now(),
+                date: new Date().toISOString(),
+                type,
+                category,
+                amount,
+                details
+            };
+
+            branchData[currentBranch].ledger.unshift(newTx);
+            persistState();
+            updateCurrencyUI();
+            
+            closeModal('addTransactionModal');
+            document.getElementById('transactionForm').reset();
+            setTxType('income'); // reset state
+            
+            showToast(`Recorded dynamic ledger item!`, 'fa-circle-check');
+        }
+
+        // ChartJS Globals to prevent duplication redraw errors
+        let trendChartObj = null;
+        let segmentChartObj = null;
+        let expenseChartObj = null;
+
+        function updateFinancialAnalytics() {
+            const data = branchData[currentBranch];
+
+            // 1. Weekly sales line chart config
+            const last7Days = Array.from({length: 7}, (_, i) => {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                return d;
+            }).reverse();
+
+            const labels = last7Days.map(d => d.toLocaleDateString('en-US', { weekday: 'short' }));
+            
+            // Calculate real incoming logs per day subset
+            const dailySales = Array(7).fill(0);
+            const dailyExpenses = Array(7).fill(0);
+
+            data.ledger.forEach(tx => {
+                const txDate = new Date(tx.date);
+                const dayIndex = last7Days.findIndex(d => d.toDateString() === txDate.toDateString());
+                if (dayIndex !== -1) {
+                    if (tx.type === 'income') dailySales[dayIndex] += tx.amount;
+                    if (tx.type === 'expense') dailyExpenses[dayIndex] += tx.amount;
+                }
+            });
+
+            // Factor in Currency modifiers
+            const displayedSales = dailySales.map(val => currencyMode === 'KHR' ? val * KHR_RATE : val);
+            const displayedExpenses = dailyExpenses.map(val => currencyMode === 'KHR' ? val * KHR_RATE : val);
+
+            const ctxTrend = document.getElementById('financialChart').getContext('2d');
+            
+            if (trendChartObj) trendChartObj.destroy();
+            
+            trendChartObj = new Chart(ctxTrend, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: `Incoming Sales (${currencyMode === 'USD' ? '$' : '៛'})`,
+                            data: displayedSales,
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.05)',
+                            fill: true,
+                            tension: 0.35,
+                            borderWidth: 2.5
+                        },
+                        {
+                            label: `Overhead Expenses (${currencyMode === 'USD' ? '$' : '៛'})`,
+                            data: displayedExpenses,
+                            borderColor: '#ef4444',
+                            backgroundColor: 'rgba(239, 68, 68, 0.05)',
+                            fill: true,
+                            tension: 0.35,
+                            borderWidth: 2.5
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: true, position: 'top', labels: { boxWidth: 10, font: { family: 'Inter' } } }
+                    },
+                    scales: {
+                        y: {
+                            grid: { color: '#f3f4f6' },
+                            ticks: { font: { family: 'Inter', size: 10 } }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { family: 'Inter', size: 10 } }
+                        }
+                    }
+                }
+            });
+
+            // 2. Stock Segment Doughnut
+            const stockCategories = {};
+            data.stock.forEach(item => {
+                stockCategories[item.category] = (stockCategories[item.category] || 0) + item.qty;
+            });
+
+            const ctxSegment = document.getElementById('inventorySegmentChart').getContext('2d');
+            if (segmentChartObj) segmentChartObj.destroy();
+            
+            segmentChartObj = new Chart(ctxSegment, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(stockCategories),
+                    datasets: [{
+                        data: Object.values(stockCategories),
+                        backgroundColor: ['#5f3d2a', '#e9af53', '#d97706', '#9ca3af'],
+                        borderWidth: 1.5,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11, family: 'Inter' } } }
+                    }
+                }
+            });
+
+            // 3. Expense Structure Doughnut
+            const expenseStructure = {};
+            data.ledger.forEach(tx => {
+                if (tx.type === 'expense') {
+                    expenseStructure[tx.category] = (expenseStructure[tx.category] || 0) + tx.amount;
+                }
+            });
+
+            const expenseLabels = Object.keys(expenseStructure);
+            const expenseDataValues = Object.values(expenseStructure).map(val => currencyMode === 'KHR' ? val * KHR_RATE : val);
+
+            const ctxExpense = document.getElementById('expenseStructureChart').getContext('2d');
+            if (expenseChartObj) expenseChartObj.destroy();
+
+            if (expenseLabels.length === 0) {
+                // Insert placeholder values if no expenses exist yet
+                expenseLabels.push('Operations');
+                expenseDataValues.push(0.01); 
+            }
+
+            expenseChartObj = new Chart(ctxExpense, {
+                type: 'polarArea',
+                data: {
+                    labels: expenseLabels,
+                    datasets: [{
+                        data: expenseDataValues,
+                        backgroundColor: [
+                            'rgba(239, 68, 68, 0.7)',
+                            'rgba(217, 119, 6, 0.7)',
+                            'rgba(59, 130, 246, 0.7)',
+                            'rgba(16, 185, 129, 0.7)',
+                            'rgba(139, 92, 246, 0.7)'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10, family: 'Inter' } } }
+                    }
+                }
+            });
+        }
+
+
+        // =====================================================================
+        // =====================================================================
+
+        // Retrieve current application state variables to ground the prompt context
+        function getCafeContext() {
+            const data = branchData[currentBranch];
+            const selector = document.getElementById('branchSelector');
+            const branchLabel = selector.options[selector.selectedIndex].text;
+            
+            // Generate clean, highly-compressed JSON summaries for context processing
+            return {
+                timestamp: new Date().toISOString(),
+                branchName: branchLabel,
+                currencyMode: currencyMode,
+                totalStockItems: data.stock.length,
+                lowLimitCount: data.stock.filter(s => s.qty <= s.limit).length,
+                stockSnapshot: data.stock.map(s => ({ name: s.name, qty: s.qty, limit: s.limit, unit: s.unit })),
+                ledgerSnapshot: data.ledger.slice(0, 10).map(l => ({ type: l.type, category: l.category, amount: l.amount, details: l.details }))
+            };
+        }
+
+        // Define System Persona & local Cambodian business constraints to direct Gemini
+        const systemPrompt = `You are "PP Brewmaster AI", a elite commercial operations advisor specializing in Phnom Penh's dynamic cafe industry. 
+You possess high expertise in local Cambodian sourcing dynamics (e.g., coffee beans from Mondulkiri and Ratanakiri provinces, local sweet condensed milks, dairy variants), micro-economics, and local customer trends (ranging from young urban students in BKK1/Tuol Kork to international travelers near Russian Market/Wat Phnom).
+Your objective is to provide extremely targeted, math-grounded, and actionable operational guidance.
+
+Formatting Rules:
+1. Since responses are rendered natively in HTML, avoid dry markdown blocks. Use clean paragraph spaces, strong tags for key metrics, and lists (•) where appropriate.
+2. Direct recommendations specifically to the actual state parameters (stock balances and transactions) supplied in the context.
+3. Be supportive, realistic, and commercially aggressive (how to improve margins and secure peak tourist metrics).
+4. If the user asks in Khmer, feel free to respond in elegant Khmer or bilingual Khmer-English. Use "សួស្តី" inside greeting parameters.`;
+
+        // Save API Key in LocalStorage to persist credentials safely
+        function saveGeminiApiKey() {
+            const key = document.getElementById('geminiApiKeyInput').value.trim();
+            localStorage.setItem('gemini_api_key', key);
+            closeModal('geminiConfigModal');
+            
+            if(key) {
+                const warnEl = document.getElementById('ai-key-warning');
+                if(warnEl) warnEl.classList.add('hidden');
+                showToast("Gemini API Key saved successfully!", "fa-circle-check");
+            } else {
+                document.getElementById('ai-key-warning').classList.remove('hidden');
+                showToast("API Key removed. Restored back to default context.", "fa-circle-info");
+            }
+        }
+
+        async function queryGemini(userPrompt) {
+            // Read active custom key. If absent, fallback to empty string to utilize Canvas' automated injector
+            const apiKey = localStorage.getItem('gemini_api_key') || "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            
+            const contextData = getCafeContext();
+            
+            // Construct grounded user payload incorporating the Cafe's structural metadata
+            const fullQuery = `
+=== PHNOM PENH WORKSPACE LIVE STATE ===
+Active Preset: ${contextData.branchName}
+Display Base: ${contextData.currencyMode} (USD KHR Rate: 4100)
+Low Stock Alert Count: ${contextData.lowLimitCount}
+Raw Goods Snapshot: ${JSON.stringify(contextData.stockSnapshot)}
+Recent Ledger Transactions: ${JSON.stringify(contextData.ledgerSnapshot)}
+
+=== USER CONSOLE QUERY ===
+${userPrompt}
+`;
+
+            const payload = {
+                contents: [{ parts: [{ text: fullQuery }] }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                }
+            };
+
+            // Implement Exponential Backoff (retrying on typical HTTP 429/500/503 scenarios)
+            let backoffDelay = 1000;
+            const maxAttempts = 3;
+
+            for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        const errorDetails = await response.text();
+                        throw new Error(`HTTP Error Status: ${response.status} - Details: ${errorDetails}`);
+                    }
+
+                    const jsonResponse = await response.json();
+                    const textResult = jsonResponse?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    
+                    if (textResult) {
+                        return textResult;
+                    } else {
+                        throw new Error("Received empty content part from API response schema.");
+                    }
+
+                } catch (error) {
+                    console.warn(`Gemini integration error on attempt ${attempt}: ${error.message}`);
+                    if (attempt === maxAttempts) {
+                        throw new Error(`Connection to Gemini failed after multiple attempts. Reason: ${error.message}`);
+                    }
+                    // Wait before retrying
+                    await new Promise(resolve => setTimeout(resolve, backoffDelay));
+                    backoffDelay *= 2; // double delay for next attempt
+                }
+            }
+        }
+
+        // Format text raw HTML formatting on the fly safely without requiring dynamic Markdown libraries
+        function formatMarkdownAsHtml(text) {
+            if (!text) return "";
+            let html = text;
+            
+            // Replace bold tags (**text**) with standard HTML tags (<strong>text</strong>)
+            html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            
+            // Replace simple itemization dashes or bullet characters with styled lists
+            html = html.replace(/^\s*•\s+(.*)/gm, '<li class="ml-4 list-disc text-xs text-gray-700 py-0.5">$1</li>');
+            html = html.replace(/^\s*-\s+(.*)/gm, '<li class="ml-4 list-disc text-xs text-gray-700 py-0.5">$1</li>');
+            
+            // Swap carriage returns with line breaks
+            html = html.replace(/\n/g, '<br>');
+            
+            return html;
+        }
+
+        // Add a message node directly inside the conversational chat hub
+        function appendChatMessage(sender, content, isLoading = false) {
+            const chatArea = document.getElementById('aiChatArea');
+            const uniqueId = `msg-${Date.now()}`;
+
+            let bubbleHtml = "";
+
+            if (sender === 'user') {
+                bubbleHtml = `
+                    <div class="flex items-start justify-end space-x-3 max-w-xl ml-auto chat-bubble-animate">
+                        <div class="bg-coffee-600 text-white p-4 rounded-2xl shadow-sm text-xs">
+                            <p class="leading-relaxed">${content}</p>
+                        </div>
+                        <div class="w-8 h-8 rounded-xl bg-coffee-900 text-amber-400 flex items-center justify-center font-bold text-xs shrink-0 shadow-md">
+                            ME
+                        </div>
+                    </div>
+                `;
+            } else {
+                bubbleHtml = `
+                    <div id="${uniqueId}" class="flex items-start space-x-3 max-w-xl chat-bubble-animate">
+                        <div class="w-8 h-8 rounded-xl bg-amber-500 text-coffee-900 flex items-center justify-center font-bold text-xs shrink-0 shadow-md">
+                            AI
+                        </div>
+                        <div class="bg-white border border-gray-200/80 p-4 rounded-2xl shadow-sm">
+                            <div class="chat-text-content leading-relaxed text-xs text-gray-700">
+                                ${isLoading ? `
+                                    <div class="flex items-center space-x-2 py-1">
+                                        <div class="w-2 h-2 bg-amber-500 rounded-full animate-bounce"></div>
+                                        <div class="w-2 h-2 bg-amber-600 rounded-full animate-bounce [animation-delay:0.2s]"></div>
+                                        <div class="w-2 h-2 bg-coffee-900 rounded-full animate-bounce [animation-delay:0.4s]"></div>
+                                        <span class="text-[10px] text-gray-400 font-medium">Brewing response...</span>
+                                    </div>
+                                ` : formatMarkdownAsHtml(content)}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            chatArea.insertAdjacentHTML('beforeend', bubbleHtml);
+            chatArea.scrollTop = chatArea.scrollHeight; // Auto-scroll to lowest point
+
+            return uniqueId;
+        }
+
+        // Handle User text submission
+        async function handleChatSubmit(event) {
+            event.preventDefault();
+            
+            const inputEl = document.getElementById('aiMessageInput');
+            const messageText = inputEl.value.trim();
+            if(!messageText) return;
+
+            // Clear typing console immediately
+            inputEl.value = "";
+
+            // Disable forms temporarily to avoid multiple overlapping submissions
+            setChatStateActive(true);
+
+            // Append User bubble
+            appendChatMessage('user', messageText);
+
+            // Append loading indicator bubble
+            const loadingBubbleId = appendChatMessage('ai', '', true);
+
+            try {
+                // Fetch analysis from Gemini API
+                const aiResult = await queryGemini(messageText);
+                
+                // Replace loading bubble with structural output
+                const targetBubble = document.getElementById(loadingBubbleId);
+                if (targetBubble) {
+                    const textBlock = targetBubble.querySelector('.chat-text-content');
+                    textBlock.innerHTML = formatMarkdownAsHtml(aiResult);
+                }
+            } catch (error) {
+                const targetBubble = document.getElementById(loadingBubbleId);
+                if (targetBubble) {
+                    const textBlock = targetBubble.querySelector('.chat-text-content');
+                    textBlock.innerHTML = `
+                        <p class="text-xs text-red-500 font-semibold"><i class="fa-solid fa-triangle-exclamation mr-1.5"></i>Connection Failed</p>
+                        <p class="text-[10px] text-gray-400 mt-1">${error.message}. Please check your connection or key setups.</p>
+                    `;
+                }
+            } finally {
+                setChatStateActive(false);
+            }
+        }
+
+        // Lock form during API loading state
+        function setChatStateActive(isLoading) {
+            const inputEl = document.getElementById('aiMessageInput');
+            const buttonEl = document.getElementById('chatSendButton');
+
+            if(isLoading) {
+                inputEl.disabled = true;
+                buttonEl.disabled = true;
+                buttonEl.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i>`;
+            } else {
+                inputEl.disabled = false;
+                buttonEl.disabled = false;
+                buttonEl.innerHTML = `<span>Send</span> <i class="fa-solid fa-paper-plane"></i>`;
+            }
+        }
+
+        // Clear active conversation log
+        function clearChat() {
+            const chatArea = document.getElementById('aiChatArea');
+            chatArea.innerHTML = `
+                <div class="flex items-start space-x-3 max-w-xl chat-bubble-animate">
+                    <div class="w-8 h-8 rounded-xl bg-amber-500 text-coffee-900 flex items-center justify-center font-bold text-xs shrink-0 shadow-md">
+                        AI
+                    </div>
+                    <div class="bg-white border border-gray-200/80 p-4 rounded-2xl shadow-sm">
+                        <p class="text-xs text-gray-700 leading-relaxed">
+                            Conversation cleared. How can I help optimize your business financials and stocks in Phnom Penh now?
+                        </p>
+                    </div>
+                </div>
+            `;
+            showToast("Chat conversation cleared", "fa-trash-can");
+        }
+
+        // Trigger predefined quick assistant queries
+        function sendQuickPrompt(promptText) {
+            document.getElementById('aiMessageInput').value = promptText;
+            document.getElementById('chatSendButton').click();
+        }
+
+        // Left Panel predefined Diagnostic Reports
+        async function triggerQuickAudit(type) {
+            let userPrompt = "";
+            let description = "";
+
+            if (type === 'audits') {
+                description = "Running Financial & Stock Audit";
+                userPrompt = "Provide an immediate operational and mathematical audit of this branch. Identify if there are discrepancy risks, highlight which critical items are close to or under their low-limit triggers, and suggest exact restock quantities based on my recent transactions.";
+            } else if (type === 'menu') {
+                description = "Engineering Specialty Local Menu Options";
+                userPrompt = "Suggest 3 creative specialty Cambodian cafe promotional drinks optimized for this specific location. Utilize our current highly stocked raw goods (such as sweetened condensed milk, beans, or syrups) to maximize profit margins. Design simple names incorporating Phnom Penh or local elements!";
+            } else if (type === 'expense') {
+                description = "Analyzing Cost Reduction Roadmap";
+                userPrompt = "Examine my expense ledger logs. Detail where my capital is leaking, offer 3 structural tactics to lower operating costs at this Phnom Penh branch, and formulate a margin benchmark comparison strategy.";
+            }
+
+            showToast(description, "fa-brain");
+
+            // Disable standard state
+            setChatStateActive(true);
+
+            // Append artificial user question bubble
+            appendChatMessage('user', `Generate Report: ${description}`);
+
+            // Append loading indicator bubble
+            const loadingBubbleId = appendChatMessage('ai', '', true);
+
+            try {
+                const aiResult = await queryGemini(userPrompt);
+                
+                const targetBubble = document.getElementById(loadingBubbleId);
+                if (targetBubble) {
+                    const textBlock = targetBubble.querySelector('.chat-text-content');
+                    textBlock.innerHTML = formatMarkdownAsHtml(aiResult);
+                }
+            } catch (error) {
+                const targetBubble = document.getElementById(loadingBubbleId);
+                if (targetBubble) {
+                    const textBlock = targetBubble.querySelector('.chat-text-content');
+                    textBlock.innerHTML = `
+                        <p class="text-xs text-red-500 font-semibold"><i class="fa-solid fa-triangle-exclamation mr-1.5"></i>Audit Execution Failed</p>
+                        <p class="text-[10px] text-gray-400 mt-1">${error.message}</p>
+                    `;
+                }
+            } finally {
+                setChatStateActive(false);
+            }
+        }
+    </script>
+</body>
+</html>
